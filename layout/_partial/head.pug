@@ -4,7 +4,13 @@ head
   meta(content='yes', name='apple-mobile-web-app-capable')
   meta(content='black-translucent', name='apple-mobile-web-app-status-bar-style')
   meta(content='telephone=no', name='format-detection')
-  meta(name='description', content=config.description)
+  - const description_source = page.description || page.excerpt || page.content
+  - let meta_description = config.description
+  if (description_source)
+    - meta_description = strip_html(description_source).replace(/\s+/g, ' ').trim()
+    if (!page.description && meta_description.length > theme.post_content_length)
+      - meta_description = meta_description.substring(0, theme.post_content_length).trim() + '...'
+  meta(name='description', content=meta_description)
   block title
   link(rel='stylesheet', type='text/css', href=url_for(theme.css) + '/style.css' + '?v=' + theme.version)
   link(rel='stylesheet', type='text/css', href='https://unpkg.com/normalize.css')
